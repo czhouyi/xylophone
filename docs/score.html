@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>曲谱详情 · 木琴曲谱库</title>
   <meta name="description" content="木琴简谱曲谱详情：在线查看简谱并试听。">
-  <link rel="stylesheet" href="assets/css/base.css?v=20261128">
-  <link rel="stylesheet" href="assets/css/score.css?v=20261128">
+  <link rel="stylesheet" href="assets/css/base.css?v=20261128c">
+  <link rel="stylesheet" href="assets/css/score.css?v=20261128c">
 </head>
 <body>
 
@@ -41,8 +41,13 @@
             <option value="9">钟琴 (Glockenspiel)</option>
             <option value="8">钢片琴 (Celesta)</option>
             <!-- GM 没有独立尤克里里，用尼龙吉他 24 近似；25 是钢弦吉他 -->
-            <option value="24">尤克里里 (Ukulele)</option>
-            <option value="25">吉他 (Guitar)</option>
+            <option value="24">尤克里里（Nylon Guitar 近似）</option>
+            <option value="25">吉他（Steel Guitar）</option>
+            <!-- GM 没有二胡/唢呐/笛子，分别用 Fiddle 110 / Shanai 111 / Flute 73 近似 -->
+            <option value="110">二胡（Fiddle 近似）</option>
+            <option value="111">唢呐（Shanai 近似）</option>
+            <option value="73">笛子（Flute 近似）</option>
+            <option value="22">口琴（Harmonica）</option>
             <option value="0">钢琴 (Piano)</option>
           </select>
         </div>
@@ -123,6 +128,6 @@
   <script src="assets/vendor/abcjs-basic-min.js?v=6.3.0"
           onerror="this.onerror=null;this.src='https://cdn.bootcdn.net/ajax/libs/abcjs/6.3.0/abcjs-basic-min.js'"></script>
   <!-- 页面入口（ES module） -->
-  <script type="module" src="assets/js/score.js?v=20261128"></script>
+  <script type="module" src="assets/js/score.js?v=20261128c"></script>
 </body>
 </html>

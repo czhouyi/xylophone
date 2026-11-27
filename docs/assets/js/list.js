@@ -2,7 +2,7 @@
  * list.js — 曲谱列表页入口（index.html）
  */
 
-import { loadScoreList, scoreUrl, scoreByline } from './data.js?v=20261128';
+import { loadScoreList, scoreUrl, scoreByline } from './data.js?v=20261128c';
 
 const listEl = document.getElementById('score-list');
 const statusEl = document.getElementById('list-status');

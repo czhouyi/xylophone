@@ -9,6 +9,7 @@ const SOUND_FONT_URL = 'https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/'
 // 音色编号用 abcjs 的 %%MIDI program 取值（0-based GM）：
 // 0=钢琴 8=钢片琴 9=钟琴 11=颤音琴 12=马林巴 13=木琴
 // 24=尼龙吉他（尤克里里近似） 25=钢弦吉他
+// 22=口琴 73=笛子(Flute) 110=二胡(Fiddle) 111=唢呐(Shanai)
 const DEFAULT_PROGRAM = 13; // 木琴 (Xylophone)
 
 /** 轮询等待外部脚本（如 CDN 上的 abcjs）就绪 */
