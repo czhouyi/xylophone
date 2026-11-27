@@ -30,6 +30,40 @@
         <div id="score-tags" class="score-tags"></div>
       </header>
 
+      <div class="toolbar">
+        <div class="field">
+          <label for="instrument">音色</label>
+          <!-- value 为 abcjs 的 %%MIDI program 编号（0-based GM），务必与乐器名对应 -->
+          <select id="instrument">
+            <option value="13" selected>木琴 (Xylophone)</option>
+            <option value="12">马林巴 (Marimba)</option>
+            <option value="11">颤音琴 (Vibraphone)</option>
+            <option value="9">钟琴 (Glockenspiel)</option>
+            <option value="8">钢片琴 (Celesta)</option>
+            <!-- GM 没有独立尤克里里，用尼龙吉他 24 近似；25 是钢弦吉他 -->
+            <option value="24">尤克里里 (Ukulele)</option>
+            <option value="25">吉他 (Guitar)</option>
+            <option value="0">钢琴 (Piano)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="tempo">速度</label>
+          <!-- 速度不写在谱面里，在这里调；单位是每分钟四分音符数 -->
+          <input id="tempo" type="range" min="40" max="208" step="2" value="120">
+          <output id="tempo-value" for="tempo" class="tempo-value">120 BPM</output>
+        </div>
+
+        <div class="controls">
+          <button id="btn-play" type="button" disabled>▶ 播放</button>
+          <button id="btn-pause" type="button" class="secondary" disabled>⏸ 暂停</button>
+          <button id="btn-stop" type="button" class="secondary" disabled>⏹ 停止</button>
+          <button id="btn-fullscreen" type="button" class="secondary" aria-pressed="false">⛶ 全屏看谱</button>
+        </div>
+      </div>
+
+      <p id="play-status" class="status-line" role="status"></p>
+
       <!-- 全屏舞台：正常页面里只是普通容器，进入全屏后铺满视口 -->
       <div id="score-stage" class="score-stage">
         <div id="fs-bar" class="fs-bar">
@@ -65,37 +99,6 @@
           </div>
         </div>
       </div>
-
-      <div class="toolbar">
-        <div class="field">
-          <label for="instrument">音色</label>
-          <!-- value 为 abcjs 的 %%MIDI program 编号（0-based GM），务必与乐器名对应 -->
-          <select id="instrument">
-            <option value="13" selected>木琴 (Xylophone)</option>
-            <option value="12">马林巴 (Marimba)</option>
-            <option value="11">颤音琴 (Vibraphone)</option>
-            <option value="9">钟琴 (Glockenspiel)</option>
-            <option value="8">钢片琴 (Celesta)</option>
-            <option value="0">钢琴 (Piano)</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="tempo">速度</label>
-          <!-- 速度不写在谱面里，在这里调；单位是每分钟四分音符数 -->
-          <input id="tempo" type="range" min="40" max="208" step="2" value="120">
-          <output id="tempo-value" for="tempo" class="tempo-value">120 BPM</output>
-        </div>
-
-        <div class="controls">
-          <button id="btn-play" type="button" disabled>▶ 播放</button>
-          <button id="btn-pause" type="button" class="secondary" disabled>⏸ 暂停</button>
-          <button id="btn-stop" type="button" class="secondary" disabled>⏹ 停止</button>
-          <button id="btn-fullscreen" type="button" class="secondary" aria-pressed="false">⛶ 全屏看谱</button>
-        </div>
-      </div>
-
-      <p id="play-status" class="status-line" role="status"></p>
 
       <section class="editor">
         <button id="btn-edit" type="button" class="secondary" aria-expanded="false" aria-controls="editor-panel">✎ 临时改谱</button>

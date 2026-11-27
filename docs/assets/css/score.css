@@ -98,6 +98,13 @@
   margin-bottom: 14px;
 }
 
+/* 播放状态现在在曲谱上方；没有内容时不占一行 */
+#play-status {
+  margin: 0 0 14px;
+}
+
+#play-status:empty { display: none; }
+
 .toolbar .field {
   display: flex;
   gap: 8px;
