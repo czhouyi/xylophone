@@ -325,6 +325,22 @@
         "经典",
         "趣味"
       ]
+    },
+    {
+      "id": "wo-you-yi-ge-hao-ma-ma",
+      "title": "我有一个好妈妈",
+      "subtitle": "感恩亲情 / 儿童歌曲",
+      "artist": "杨蒨雯",
+      "composer": "小青岛",
+      "lyricist": "小青岛",
+      "difficulty": "初级",
+      "bpm": 90,
+      "tags": [
+        "儿歌",
+        "亲情",
+        "感恩",
+        "流行"
+      ]
     }
   ]
 }
