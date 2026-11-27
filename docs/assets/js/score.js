@@ -9,7 +9,7 @@
  *   - 「临时改谱」面板：改谱面会立刻重新渲染并能直接试听，改动不落盘
  */
 
-import { loadScore, getScoreIdFromUrl, scoreTitle, scoreByline } from './data.js';
+import { loadScore, getScoreIdFromUrl, scoreTitle, scoreByline } from './data.js?v=20261128';
 import { ScorePlayer } from './player.js';
 import { parseNotation, renderNotation, buildTimeline, startProgress, DEFAULT_BPM, describeSkipped, FULLSCREEN_SCALE } from './notation.js';
 import { toAbc } from './abc.js';

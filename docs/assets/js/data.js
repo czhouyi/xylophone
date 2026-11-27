@@ -101,9 +101,11 @@ export function getScoreIdFromUrl() {
   return new URLSearchParams(window.location.search).get('id') || '';
 }
 
-/** 生成详情页链接 */
+/** 详情页链接；带版本号，避免微信长缓存停在旧页面 */
+const SCORE_PAGE_VERSION = '20261128';
+
 export function scoreUrl(id) {
-  return `score.html?id=${encodeURIComponent(id)}`;
+  return `score.html?id=${encodeURIComponent(id)}&v=${SCORE_PAGE_VERSION}`;
 }
 
 /** 取展示用标题（数据缺失时回退到 ID） */

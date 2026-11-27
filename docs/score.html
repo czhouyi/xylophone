@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>曲谱详情 · 木琴曲谱库</title>
   <meta name="description" content="木琴简谱曲谱详情：在线查看简谱并试听。">
-  <link rel="stylesheet" href="assets/css/base.css">
-  <link rel="stylesheet" href="assets/css/score.css">
+  <link rel="stylesheet" href="assets/css/base.css?v=20261128">
+  <link rel="stylesheet" href="assets/css/score.css?v=20261128">
 </head>
 <body>
 
@@ -119,9 +119,10 @@
     <div class="wrap">木琴曲谱库 · 简谱渲染自研 · 音频合成 abcjs</div>
   </footer>
 
-  <!-- abcjs（音频合成，提供全局 ABCJS） -->
-  <script src="https://cdn.jsdelivr.net/npm/abcjs@6.3.0/dist/abcjs-basic-min.js"></script>
+  <!-- abcjs（本地自托管；jsDelivr 在微信/国内网络经常被重置） -->
+  <script src="assets/vendor/abcjs-basic-min.js?v=6.3.0"
+          onerror="this.onerror=null;this.src='https://cdn.bootcdn.net/ajax/libs/abcjs/6.3.0/abcjs-basic-min.js'"></script>
   <!-- 页面入口（ES module） -->
-  <script type="module" src="assets/js/score.js"></script>
+  <script type="module" src="assets/js/score.js?v=20261128"></script>
 </body>
 </html>

@@ -235,8 +235,18 @@ https://czhouyi.github.io/xylophone/
 
 之后每次往 `main` 推送，Pages 会自动重新发布。
 
-## 第三方依赖（CDN 引入，无需安装）
+微信内置浏览器会长时间缓存 HTML。页面更新后如果仍看到旧版（例如工具栏还在谱面下方），
+重新打开时在地址后加版本参数即可绕过缓存，例如：
 
-- [abcjs](https://abcjs.net/) — 音频合成；音色使用 FluidR3_GM 音色库
+```
+score.html?id=little-star&v=20261128
+```
+
+## 第三方依赖
+
+- [abcjs](https://abcjs.net/) 6.3.0 — 音频合成。已自托管在
+  `docs/assets/vendor/abcjs-basic-min.js`，不再依赖 jsDelivr（微信/国内网络经常连接被重置）；
+  本地文件加载失败时才回退到 BootCDN。
+- 音色采样仍使用 FluidR3_GM，由 abcjs 按需从 `gleitz.github.io` 加载。
 
 简谱渲染是本站自研的（`docs/assets/js/notation.js`），不依赖任何外部简谱库。
