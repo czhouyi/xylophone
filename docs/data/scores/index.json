@@ -293,6 +293,22 @@
         "新年",
         "经典"
       ]
+    },
+    {
+      "id": "rang-wo-men-dang-qi-shuang-jiang",
+      "title": "让我们荡起双桨",
+      "subtitle": "经典儿童歌曲 / 优美抒情",
+      "artist": "未知",
+      "composer": "刘炽",
+      "lyricist": "乔羽",
+      "difficulty": "初级",
+      "bpm": 72,
+      "tags": [
+        "儿童歌曲",
+        "经典",
+        "抒情",
+        "怀旧"
+      ]
     }
   ]
 }
