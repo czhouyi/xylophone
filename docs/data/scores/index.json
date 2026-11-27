@@ -309,6 +309,22 @@
         "抒情",
         "怀旧"
       ]
+    },
+    {
+      "id": "xiao-lao-shu-shang-deng-tai",
+      "title": "小老鼠上灯台",
+      "subtitle": "经典童谣 / 趣味儿歌",
+      "artist": "传统儿歌",
+      "composer": "传统",
+      "lyricist": "传统",
+      "difficulty": "初级",
+      "bpm": 96,
+      "tags": [
+        "儿歌",
+        "童谣",
+        "经典",
+        "趣味"
+      ]
     }
   ]
 }
