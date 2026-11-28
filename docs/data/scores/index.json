@@ -341,6 +341,22 @@
         "感恩",
         "流行"
       ]
+    },
+    {
+      "id": "wo-shang-you-er-yuan",
+      "title": "我上幼儿园",
+      "subtitle": "经典儿歌 / 幼儿启蒙",
+      "artist": "传统儿歌",
+      "composer": "高应智",
+      "lyricist": "高应智",
+      "difficulty": "初级",
+      "bpm": 90,
+      "tags": [
+        "儿歌",
+        "幼儿园",
+        "启蒙",
+        "经典"
+      ]
     }
   ]
 }
