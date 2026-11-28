@@ -134,9 +134,9 @@ L:一闪一闪亮晶晶满天都是小星星
 
 ## 播放与进度高亮
 
-- 音频由 **abcjs** 合成，音色在下拉框里选（木琴 / 马林巴 / 颤音琴 / 钟琴 / 钢片琴 / 尤克里里（Nylon Guitar 近似） / 吉他（Steel Guitar） / 二胡（Fiddle 近似） / 唢呐（Shanai 近似） / 笛子（Flute 近似） / 口琴（Harmonica） / 钢琴）。
-  GM 没有独立尤克里里、二胡、唢呐、笛子音色，下拉里直接标注实际使用的近似音色；
-  吉他用 **25 钢弦吉他**，口琴用 **22 Harmonica**。
+- 音频由 **abcjs** 合成，音色在下拉框里选（木琴 / 马林巴 / 颤音琴 / 钟琴 / 钢片琴 / 尤克里里（Nylon Guitar 近似） / 吉他（Steel Guitar） / 二胡（Erhu 采样） / 唢呐（Suona 采样） / 笛子（Dizi 采样） / 口琴（Harmonica） / 钢琴）。
+  二胡、唢呐、笛子使用站内 CC0 采样（逐音高映射到 `docs/assets/soundfonts/`），不再走 GM 近似；
+  口琴用 **22 Harmonica**，尤克里里/吉他还保留 GM 近似。
 - 音色、速度和播放按钮在谱面上方；播放状态也显示在谱面上方，进入全屏后自动让位给谱面。
 - 速度用工具栏上的滑块调（40~208 BPM）：每首歌的默认速度由 `index.json` 的 `bpm` 决定
   （`0` 或没写就是 120），拖动时只更新读数，**松手后在下次播放时生效**。
@@ -240,7 +240,7 @@ https://czhouyi.github.io/xylophone/
 重新打开时在地址后加版本参数即可绕过缓存，例如：
 
 ```
-score.html?id=little-star&v=20261128c
+score.html?id=little-star&v=20261128d
 ```
 
 ## 第三方依赖
@@ -248,6 +248,11 @@ score.html?id=little-star&v=20261128c
 - [abcjs](https://abcjs.net/) 6.3.0 — 音频合成。已自托管在
   `docs/assets/vendor/abcjs-basic-min.js`，不再依赖 jsDelivr（微信/国内网络经常连接被重置）；
   本地文件加载失败时才回退到 BootCDN。
-- 音色采样仍使用 FluidR3_GM，由 abcjs 按需从 `gleitz.github.io` 加载。
+- 音色采样：二胡、唢呐、笛子使用 [Freesound](https://freesound.org/) 的 **CC0** 录音，
+  经 `ffmpeg` + rubberband 逐音高映射到 `docs/assets/soundfonts/`：
+  - 二胡：[#569841](https://freesound.org/s/569841/) D4、[#467482](https://freesound.org/s/467482/) F5
+  - 唢呐：[#514114](https://freesound.org/s/514114/) E6
+  - 笛子：[#659915](https://freesound.org/s/659915/) G3、[#384960](https://freesound.org/s/384960/) A5
+- 其余 GM 音色由 abcjs 从 FluidR3_GM 按需加载。
 
 简谱渲染是本站自研的（`docs/assets/js/notation.js`），不依赖任何外部简谱库。

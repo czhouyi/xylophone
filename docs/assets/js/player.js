@@ -6,6 +6,14 @@
  */
 
 const SOUND_FONT_URL = 'https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/';
+
+// 这三个 GM 编号改用站内真实采样（CC0）。abcjs 仍按 GM 音色名去
+// 找 fiddle-mp3 / shanai-mp3 / flute-mp3，所以目录名必须对应。
+const CUSTOM_SOUND_FONTS = {
+  110: 'assets/soundfonts/erhu/',
+  111: 'assets/soundfonts/suona/',
+  73: 'assets/soundfonts/dizi/',
+};
 // 音色编号用 abcjs 的 %%MIDI program 取值（0-based GM）：
 // 0=钢琴 8=钢片琴 9=钟琴 11=颤音琴 12=马林巴 13=木琴
 // 24=尼龙吉他（尤克里里近似） 25=钢弦吉他
@@ -151,11 +159,12 @@ export class ScorePlayer {
       }
 
       try {
+        const customSoundFont = CUSTOM_SOUND_FONTS[this.program];
         await this.synth.init({
           audioContext: this.audioContext,
           visualObj: this.visualObj,
-          soundFontUrl: SOUND_FONT_URL,
-          soundFontVolumeMultiplier: 3.0,
+          soundFontUrl: customSoundFont || SOUND_FONT_URL,
+          soundFontVolumeMultiplier: customSoundFont ? 1.0 : 3.0,
         });
         await this.synth.prime();
         this.primed = true;
