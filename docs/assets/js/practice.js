@@ -8,8 +8,8 @@
  * 麦克风/判定逻辑暂时关闭，相关代码保留但不在帧循环里执行。
  */
 
-import { noteMidi } from './abc.js?v=20261128q';
-import { PRACTICE_PRESETS, LANE_PALETTE, DEFAULT_THRESHOLDS } from './practice-presets.js?v=20261128q';
+import { noteMidi } from './abc.js?v=20261128r';
+import { PRACTICE_PRESETS, LANE_PALETTE, DEFAULT_THRESHOLDS } from './practice-presets.js?v=20261128r';
 
 const LOOKAHEAD = 4.2;            // 默认提前显示多少秒，speed 会缩放它
 const MIN_FREQ = 180;             // 木琴低音区
@@ -237,6 +237,8 @@ export class PracticeMode {
     this.combo = 0;
     this.bestCombo = 0;
     this.effects = [];
+    this.sparks = [];
+    this.judgeFlash = null;
     this.lastAccepted = null;
     this.lastPitchAt = 0;
     this.lastDetectAt = 0;
@@ -647,6 +649,7 @@ export class PracticeMode {
           end: start + 0.35,
           state: 'pending',
           stateAt: 0,
+          sparked: false,
         });
       }
     }
@@ -660,6 +663,8 @@ export class PracticeMode {
     this.preview = true;
     this.previewStart = performance.now();
     this.previewNotes = this.makePreviewNotes();
+    this.sparks = [];
+    this.judgeFlash = null;
     this.previewBtn.textContent = '■ 结束预览';
     const player = this.getPlayer();
     if (player && player.state === 'playing') player.pause();
@@ -715,6 +720,81 @@ export class PracticeMode {
   visibleEdges() {
     const geometry = this.getLaneGeometry();
     return geometry.edges.map((edge) => edge - this.scrollX);
+  }
+
+  spawnSparks(laneIndex, y) {
+    const lane = this.lanes[laneIndex];
+    if (!lane) return;
+    const edges = this.visibleEdges();
+    const left = edges[laneIndex];
+    const right = edges[laneIndex + 1];
+    if (right < -20 || left > this.W + 20) return;
+
+    const x = (left + right) / 2;
+    const now = performance.now();
+    const baseColor = lane.used ? lane.color : '#c9d6e4';
+    const colors = [baseColor, '#ffe6a3', '#ffffff'];
+    for (let i = 0; i < 18; i += 1) {
+      const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 0.95;
+      const speed = 90 + Math.random() * 230;
+      this.sparks.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        born: now,
+        life: 0.32 + Math.random() * 0.38,
+        size: 1.1 + Math.random() * 2.2,
+        color: colors[i % colors.length],
+      });
+    }
+    if (this.sparks.length > 220) this.sparks.splice(0, this.sparks.length - 220);
+    this.judgeFlash = { at: now, x, color: baseColor };
+  }
+
+  drawSparks() {
+    const now = performance.now();
+    const ctx = this.ctx;
+
+    if (this.judgeFlash) {
+      const age = (now - this.judgeFlash.at) / 1000;
+      if (age < 0.28) {
+        const alpha = 1 - age / 0.28;
+        const radius = 34 + age * 150;
+        const gradient = ctx.createRadialGradient(
+          this.judgeFlash.x, this.judgeY, 0,
+          this.judgeFlash.x, this.judgeY, radius,
+        );
+        gradient.addColorStop(0, hexToRgba(this.judgeFlash.color, alpha * 0.55));
+        gradient.addColorStop(1, hexToRgba(this.judgeFlash.color, 0));
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = gradient;
+        ctx.fillRect(this.judgeFlash.x - radius, this.judgeY - radius, radius * 2, radius * 2);
+        ctx.restore();
+      }
+    }
+
+    const alive = [];
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const spark of this.sparks) {
+      const age = (now - spark.born) / 1000;
+      if (age >= spark.life) continue;
+      const alpha = 1 - age / spark.life;
+      const x = spark.x + spark.vx * age;
+      const y = spark.y + spark.vy * age + 0.5 * 520 * age * age;
+      const tail = 0.014;
+      ctx.strokeStyle = hexToRgba(spark.color, alpha);
+      ctx.lineWidth = spark.size;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - spark.vx * tail, y - (spark.vy + 520 * age) * tail);
+      ctx.stroke();
+      alive.push(spark);
+    }
+    ctx.restore();
+    this.sparks = alive;
   }
 
   clampScroll() {
@@ -1227,6 +1307,7 @@ export class PracticeMode {
       for (const note of this.data.notes) {
         note.state = 'pending';
         note.stateAt = 0;
+        note.sparked = false;
       }
     }
     this.perfect = 0;
@@ -1236,6 +1317,8 @@ export class PracticeMode {
     this.combo = 0;
     this.bestCombo = 0;
     this.effects = [];
+    this.sparks = [];
+    this.judgeFlash = null;
     this.lastAccepted = null;
     this.lastPitchAt = 0;
     this.lastDetectAt = 0;
@@ -1463,6 +1546,7 @@ export class PracticeMode {
     const edges = geometry.edges.map((edge) => edge - this.scrollX);
     const top = 58;
     const judgeY = H - Math.max(92, H * 0.14);
+    this.judgeY = judgeY;
     const speed = clamp(this.config.speed || 1, 0.5, 2);
     const viewAhead = LOOKAHEAD / speed;
     const pps = Math.max(40, (judgeY - top - 24) / viewAhead);
@@ -1510,6 +1594,11 @@ export class PracticeMode {
     const notes = this.preview ? this.previewNotes : this.data.notes;
     const blockH = 24;
     for (const note of notes) {
+      if (time < note.start - 0.2) note.sparked = false;
+      if (!note.sparked && time >= note.start) {
+        note.sparked = true;
+        if (note.start >= time - 0.6) this.spawnSparks(note.lane, judgeY);
+      }
       if (note.start < time - 1.2 || note.start > time + viewAhead) continue;
       if (note.state === 'pending' && note.start < time - 0.4) continue;
       const age = time - note.stateAt;
@@ -1562,6 +1651,9 @@ export class PracticeMode {
       ctx.fillText(note.label, x + width / 2, topY + blockH / 2 + 0.5);
       ctx.restore();
     }
+
+    // 命中判定线的火花
+    this.drawSparks();
 
     // 判定飘字
     for (const effect of this.effects) {

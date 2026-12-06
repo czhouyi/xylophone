@@ -9,11 +9,11 @@
  *   - 「临时改谱」面板：改谱面会立刻重新渲染并能直接试听，改动不落盘
  */
 
-import { loadScore, getScoreIdFromUrl, scoreTitle, scoreByline } from './data.js?v=20261128q';
-import { ScorePlayer } from './player.js?v=20261128q';
-import { PracticeMode } from './practice.js?v=20261128q';
+import { loadScore, getScoreIdFromUrl, scoreTitle, scoreByline } from './data.js?v=20261128r';
+import { ScorePlayer } from './player.js?v=20261128r';
+import { PracticeMode } from './practice.js?v=20261128r';
 import { parseNotation, renderNotation, buildTimeline, startProgress, DEFAULT_BPM, describeSkipped, FULLSCREEN_SCALE } from './notation.js';
-import { toAbc } from './abc.js?v=20261128q';
+import { toAbc } from './abc.js?v=20261128r';
 
 const els = {
   status: document.getElementById('page-status'),
