@@ -9,10 +9,11 @@
  *   - 「临时改谱」面板：改谱面会立刻重新渲染并能直接试听，改动不落盘
  */
 
-import { loadScore, getScoreIdFromUrl, scoreTitle, scoreByline } from './data.js?v=20261128d';
-import { ScorePlayer } from './player.js?v=20261128d';
+import { loadScore, getScoreIdFromUrl, scoreTitle, scoreByline } from './data.js?v=20261128o';
+import { ScorePlayer } from './player.js?v=20261128o';
+import { PracticeMode } from './practice.js?v=20261128o';
 import { parseNotation, renderNotation, buildTimeline, startProgress, DEFAULT_BPM, describeSkipped, FULLSCREEN_SCALE } from './notation.js';
-import { toAbc } from './abc.js';
+import { toAbc } from './abc.js?v=20261128o';
 
 const els = {
   status: document.getElementById('page-status'),
@@ -24,6 +25,7 @@ const els = {
   container: document.getElementById('notation-container'),
   stage: document.getElementById('score-stage'),
   fullscreenBtn: document.getElementById('btn-fullscreen'),
+  practiceBtn: document.getElementById('btn-practice'),
   fsTitle: document.getElementById('fs-title'),
   fsPlay: document.getElementById('fs-play'),
   fsPause: document.getElementById('fs-pause'),
@@ -57,6 +59,8 @@ let currentBpm = DEFAULT_BPM;  // 播放速度，由工具栏上的速度控件�
 let originalNotation = '';     // 仓库里的原谱，供「恢复原谱」用
 let playerRef = null;
 let stopProgress = null;       // 进度高亮的 rAF 停止函数
+let practiceRef = null;        // 木琴练习模式
+let practiceLeadInBeats = 0;   // 练习倒计时：ABC 前导休止的拍数
 let layoutWidth = 0;           // 上次排版用的容器宽度（宽度变了就重新断行）
 let viewScale = 1;             // 全屏看谱时整行放大（数字 60px / 歌词 40px）
 let isFullscreen = false;
@@ -548,7 +552,7 @@ function totalSeconds() {
 }
 
 function setControlsEnabled(enabled) {
-  [els.play, els.pause, els.stop, els.fsPlay, els.fsPause, els.fsStop]
+  [els.play, els.pause, els.stop, els.fsPlay, els.fsPause, els.fsStop, els.practiceBtn]
     .forEach((btn) => { btn.disabled = !enabled; });
 }
 
@@ -602,7 +606,12 @@ function initEditor() {
 async function initPlayer(score) {
   const player = new ScorePlayer({
     // 播放用的 ABC 由简谱现场合成，音色与速度都从界面取
-    buildAbc: (program) => toAbc(currentParsed, { title: score.title, program, bpm: currentBpm }),
+    buildAbc: (program) => toAbc(currentParsed, {
+      title: score.title,
+      program,
+      bpm: currentBpm,
+      leadInBeats: practiceLeadInBeats,
+    }),
     onStatus: (message, level) => setStatus(els.playStatus, message, level === 'error'),
   });
   playerRef = player;
@@ -697,6 +706,25 @@ async function main() {
   initShare();
   watchWidth();
   await initPlayer(score);
+
+  practiceRef = new PracticeMode({
+    getParsed: () => currentParsed,
+    getTimeline: () => timeline,
+    getPlayer: () => playerRef,
+    getTitle: () => els.title.textContent,
+    prepareLeadIn: () => {
+      practiceLeadInBeats = Math.max(2, Math.round(3 * currentBpm / 60));
+      return practiceLeadInBeats * 60 / currentBpm;
+    },
+    resetLeadIn: () => { practiceLeadInBeats = 0; },
+    onEnter: () => {
+      if (stopProgress) {
+        stopProgress();
+        stopProgress = null;
+      }
+    },
+    onExit: () => restartProgress(),
+  });
 }
 
 main();

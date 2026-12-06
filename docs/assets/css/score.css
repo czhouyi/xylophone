@@ -355,3 +355,410 @@ body.share-open { overflow: hidden; }
 }
 
 .share-actions button { padding: 8px 16px; }
+
+/* ---------- 木琴练习模式 ---------- */
+
+body.practice-open { overflow: hidden; }
+
+#btn-practice {
+  background: var(--accent);
+  color: #fff;
+}
+
+#btn-practice:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.practice-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: #070a10;
+  color: #e9eef8;
+}
+
+.practice-overlay[hidden] { display: none; }
+
+.practice-bar {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 16px;
+  padding-top: max(10px, env(safe-area-inset-top));
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+  background: #0b101a;
+  border-bottom: 1px solid rgba(140, 180, 240, 0.16);
+}
+
+.practice-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.practice-heading strong {
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.practice-heading span {
+  max-width: 260px;
+  overflow: hidden;
+  color: #8b98ab;
+  font-size: 0.82rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.practice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.practice-actions button {
+  padding: 8px 12px;
+  font-size: 0.84rem;
+}
+
+.practice-hud {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 8px 16px;
+  background: #080c14;
+  border-bottom: 1px solid rgba(140, 180, 240, 0.12);
+  color: #8b98ab;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.practice-hud strong {
+  color: #e9eef8;
+  font-weight: 600;
+}
+
+.practice-range {
+  color: #6f7d91;
+  font-size: 0.76rem;
+}
+
+.practice-cal {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: #8b98ab;
+  white-space: nowrap;
+}
+
+.practice-cal input {
+  width: 112px;
+  accent-color: #f0a35e;
+  cursor: pointer;
+}
+
+.practice-cal output {
+  min-width: 4.6em;
+  color: #c8d2e2;
+  font-variant-numeric: tabular-nums;
+}
+
+.practice-canvas-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+#practice-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  touch-action: none;
+}
+
+.practice-status {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 8px 16px max(8px, env(safe-area-inset-bottom));
+  background: #080c14;
+  border-top: 1px solid rgba(140, 180, 240, 0.1);
+  color: #7f8da3;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.practice-status.error { color: #ff7b7b; }
+
+@media (max-width: 640px) {
+  .practice-bar { padding: 8px 10px; }
+  .practice-heading { flex-basis: 100%; }
+  .practice-heading span { max-width: none; }
+  .practice-actions { width: 100%; justify-content: flex-end; }
+  .practice-actions button { padding: 7px 9px; font-size: 0.78rem; }
+  .practice-hud { gap: 6px 12px; padding: 6px 10px; font-size: 0.74rem; }
+  .practice-cal { margin-left: 0; }
+  .practice-cal input { width: 92px; }
+  .practice-status { padding: 6px 10px max(6px, env(safe-area-inset-bottom)); font-size: 0.72rem; }
+}
+
+/* ---------- 练习配置面板 ---------- */
+
+.practice-config {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(2, 5, 10, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.practice-config[hidden] { display: none; }
+
+.practice-config-sheet {
+  display: flex;
+  flex-direction: column;
+  width: min(94vw, 660px);
+  max-height: min(90dvh, 860px);
+  overflow: hidden;
+  background: #0b101a;
+  border: 1px solid rgba(140, 180, 240, 0.2);
+  border-radius: 14px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+}
+
+.practice-config-head {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(140, 180, 240, 0.16);
+}
+
+.practice-config-head h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.practice-config-head button { padding: 6px 10px; }
+
+.practice-config-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.practice-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #c8d2e2;
+  font-size: 0.86rem;
+}
+
+.practice-field > span { min-width: 4.5em; }
+
+.practice-field select,
+.practice-field input[type="range"] {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.practice-field select {
+  padding: 7px 9px;
+  border: 1px solid rgba(140, 180, 240, 0.25);
+  border-radius: 8px;
+  background: #101826;
+  color: #e9eef8;
+}
+
+.practice-field input[type="range"] { accent-color: #f0a35e; }
+.practice-field output { min-width: 3.6em; color: #f0a35e; font-variant-numeric: tabular-nums; }
+
+#practice-measured-width {
+  width: 78px;
+  padding: 6px 8px;
+  border: 1px solid rgba(140, 180, 240, 0.25);
+  border-radius: 7px;
+  background: #101826;
+  color: #e9eef8;
+  text-align: right;
+  font: inherit;
+}
+
+.practice-unit { color: #8b98ab; font-size: 0.8rem; }
+
+#practice-calibrate {
+  padding: 7px 11px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.practice-scheme-desc {
+  margin: -4px 0 0;
+  color: #7f8da3;
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+.practice-save-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.practice-save-row input[type="text"] {
+  flex: 1 1 170px;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid rgba(140, 180, 240, 0.25);
+  border-radius: 8px;
+  background: #101826;
+  color: #e9eef8;
+  font: inherit;
+  font-size: 0.84rem;
+}
+
+.practice-save-row input[type="text"]::placeholder { color: #667386; }
+
+.practice-save-row button {
+  padding: 7px 12px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.practice-thresholds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(140, 180, 240, 0.14);
+  border-radius: 10px;
+  color: #aeb9ca;
+  font-size: 0.8rem;
+}
+
+.practice-thresholds label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.practice-thresholds input {
+  width: 68px;
+  padding: 5px 6px;
+  border: 1px solid rgba(140, 180, 240, 0.25);
+  border-radius: 7px;
+  background: #101826;
+  color: #e9eef8;
+  text-align: right;
+}
+
+.practice-lane-editor {
+  display: grid;
+  gap: 8px;
+}
+
+.practice-lane-editor h3 {
+  margin: 2px 0 0;
+  font-size: 0.88rem;
+  color: #dbe5f3;
+}
+
+.practice-hint {
+  margin: 0;
+  color: #758399;
+  font-size: 0.75rem;
+  line-height: 1.55;
+}
+
+.practice-lane-list {
+  display: grid;
+  gap: 6px;
+}
+
+.practice-lane-row {
+  display: grid;
+  grid-template-columns: 42px 34px minmax(90px, 1fr) 48px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid rgba(140, 180, 240, 0.12);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.practice-lane-row.unused {
+  opacity: 0.55;
+  background: rgba(255, 255, 255, 0.012);
+}
+
+.practice-lane-row.unused .practice-lane-label { color: #7f8da3; }
+
+.practice-lane-row input[type="color"] {
+  width: 34px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.practice-lane-label {
+  color: #e9eef8;
+  font-weight: 700;
+  text-align: center;
+}
+
+.practice-lane-row input[type="range"] {
+  width: 100%;
+  accent-color: #f0a35e;
+}
+
+.practice-lane-width {
+  color: #8b98ab;
+  font-size: 0.75rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.practice-config-actions {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid rgba(140, 180, 240, 0.14);
+}
+
+.practice-config-actions button { padding: 8px 16px; }
+
+@media (max-width: 640px) {
+  .practice-config { padding: 8px; }
+  .practice-config-sheet { max-height: 94dvh; }
+  .practice-config-body { padding: 10px 12px; }
+  .practice-lane-row { grid-template-columns: 36px 28px minmax(70px, 1fr) 42px; gap: 6px; }
+}

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>曲谱详情 · 木琴曲谱库</title>
   <meta name="description" content="木琴简谱曲谱详情：在线查看简谱并试听。">
-  <link rel="stylesheet" href="assets/css/base.css?v=20261128d">
-  <link rel="stylesheet" href="assets/css/score.css?v=20261128d">
+  <link rel="stylesheet" href="assets/css/base.css?v=20261128o">
+  <link rel="stylesheet" href="assets/css/score.css?v=20261128o">
 </head>
 <body>
 
@@ -64,6 +64,7 @@
           <button id="btn-pause" type="button" class="secondary" disabled>⏸ 暂停</button>
           <button id="btn-stop" type="button" class="secondary" disabled>⏹ 停止</button>
           <button id="btn-fullscreen" type="button" class="secondary" aria-pressed="false">⛶ 全屏看谱</button>
+          <button id="btn-practice" type="button" disabled>▶ 开始练习</button>
         </div>
       </div>
 
@@ -124,10 +125,113 @@
     <div class="wrap">木琴曲谱库 · 简谱渲染自研 · 音频合成 abcjs</div>
   </footer>
 
+  <!-- 木琴练习：全屏下落式泳道 + 麦克风判定 -->
+  <div id="practice-overlay" class="practice-overlay" role="dialog" aria-modal="true"
+       aria-labelledby="practice-title" hidden>
+    <header class="practice-bar">
+      <div class="practice-heading">
+        <strong id="practice-title">木琴练习</strong>
+        <span id="practice-song"></span>
+      </div>
+      <div class="practice-actions">
+        <button id="practice-mic" type="button">🎤 开启麦克风</button>
+        <button id="practice-config-btn" type="button" class="secondary">⚙ 配置</button>
+        <button id="practice-preview-btn" type="button" class="secondary">▶ 预览</button>
+        <button id="practice-pause" type="button" class="secondary">⏸ 暂停</button>
+        <button id="practice-restart" type="button" class="secondary">↻ 重来</button>
+        <button id="practice-close" type="button" class="secondary">✕ 退出</button>
+      </div>
+    </header>
+
+    <div class="practice-hud">
+      <span>Perfect <strong id="practice-perfect">0</strong></span>
+      <span>Good <strong id="practice-good">0</strong></span>
+      <span>漏掉 <strong id="practice-misses">0</strong></span>
+      <span>准确率 <strong id="practice-accuracy">—</strong></span>
+      <span>连击 <strong id="practice-combo">0</strong></span>
+      <span>音高 <strong id="practice-pitch">—</strong></span>
+      <span id="practice-range" class="practice-range"></span>
+      <label class="practice-cal" title="正值表示判定提前，用来补偿麦克风延迟">
+        延迟补偿
+        <input id="practice-calibration" type="range" min="-200" max="300" step="5" value="0">
+        <output id="practice-calibration-value" for="practice-calibration">0 ms</output>
+      </label>
+    </div>
+
+    <div class="practice-canvas-wrap">
+      <canvas id="practice-canvas" tabindex="-1"></canvas>
+    </div>
+
+    <p id="practice-status" class="practice-status" role="status">
+      戴耳机练习，避免伴奏外放被麦克风当成敲击；判定容差可在配置里调。
+    </p>
+
+    <div id="practice-config" class="practice-config" hidden>
+      <div class="practice-config-sheet">
+        <header class="practice-config-head">
+          <h2>练习配置</h2>
+          <button id="practice-config-close" type="button" class="secondary" aria-label="关闭配置">✕</button>
+        </header>
+
+        <div class="practice-config-body">
+          <label class="practice-field">
+            <span>方案</span>
+            <select id="practice-scheme"></select>
+          </label>
+          <p id="practice-scheme-desc" class="practice-scheme-desc"></p>
+
+          <div class="practice-save-row">
+            <input id="practice-scheme-name" type="text" maxlength="30" placeholder="方案名称">
+            <button id="practice-scheme-save" type="button">保存为新方案</button>
+            <button id="practice-scheme-delete" type="button" class="secondary" hidden>删除本地方案</button>
+          </div>
+          <p class="practice-hint">方案保存在本机浏览器 localStorage；清理缓存后会丢失。</p>
+
+          <label class="practice-field">
+            <span>下落速度</span>
+            <input id="practice-speed" type="range" min="0.5" max="2" step="0.1" value="1">
+            <output id="practice-speed-value" for="practice-speed">×1.0</output>
+          </label>
+
+          <label class="practice-field">
+            <span>屏幕宽度</span>
+            <input id="practice-screen-width" type="range" min="20" max="80" step="0.1" value="34.5">
+            <output id="practice-screen-width-value" for="practice-screen-width">34.5 cm</output>
+          </label>
+
+          <div class="practice-field">
+            <span>实测单键</span>
+            <input id="practice-measured-width" type="number" min="1" max="5" step="0.1" value="2.5">
+            <span class="practice-unit">cm</span>
+            <button id="practice-calibrate" type="button" class="secondary">按实测校准</button>
+          </div>
+          <p class="practice-hint">用尺量屏幕上当前单键的显示宽度，填进去点校准；会按比例缩放单键显示宽度，目标 2.5cm。</p>
+
+          <div class="practice-thresholds">
+            <label>Perfect <input id="practice-perfect-threshold" type="number" min="10" max="300" step="5" value="50"> ms</label>
+            <label>Good <input id="practice-good-threshold" type="number" min="20" max="400" step="5" value="100"> ms</label>
+            <label>Miss <input id="practice-miss-threshold" type="number" min="30" max="600" step="5" value="150"> ms</label>
+          </div>
+
+          <div class="practice-lane-editor">
+            <h3>当前泳道</h3>
+            <p class="practice-hint">这里配置的是琴键本身，和当前曲目用没用到无关；画布上未用的键才会灰显。左右滑动换琴键，预览模式下可直接拖动边界调宽。</p>
+            <div id="practice-lane-list" class="practice-lane-list"></div>
+          </div>
+        </div>
+
+        <footer class="practice-config-actions">
+          <button id="practice-config-reset" type="button" class="secondary">重置本方案</button>
+          <button id="practice-config-done" type="button">完成</button>
+        </footer>
+      </div>
+    </div>
+  </div>
+
   <!-- abcjs（本地自托管；jsDelivr 在微信/国内网络经常被重置） -->
   <script src="assets/vendor/abcjs-basic-min.js?v=6.3.0"
           onerror="this.onerror=null;this.src='https://cdn.bootcdn.net/ajax/libs/abcjs/6.3.0/abcjs-basic-min.js'"></script>
   <!-- 页面入口（ES module） -->
-  <script type="module" src="assets/js/score.js?v=20261128d"></script>
+  <script type="module" src="assets/js/score.js?v=20261128o"></script>
 </body>
 </html>

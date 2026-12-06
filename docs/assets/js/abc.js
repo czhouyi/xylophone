@@ -58,6 +58,28 @@ function parsePitchName(name) {
   return { letter, alter };
 }
 
+const LETTER_SEMITONE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+/**
+ * 简谱音符 → 实际发声音高的 MIDI 编号（60 = C4）。
+ * 与 buildBody 的调性翻译保持一致：先按调号找音名，再叠加临时记号。
+ * 练习模式的麦克风判定要用它，不能只看简谱数字。
+ */
+export function noteMidi(note, key = 'C') {
+  const pitch = Number(note.pitch);
+  if (!(pitch >= 1 && pitch <= 7)) return null;
+  const scale = SCALE[key] || SCALE.C;
+  const base = parsePitchName(scale[pitch - 1]);
+  let alter = base.alter;
+  for (const ch of note.accidental || '') {
+    if (ch === '#') alter += 1;
+    else if (ch === 'b') alter -= 1;
+    else if (ch === 'n') alter = 0;
+  }
+  const octave = Number(note.octave) || 0;
+  return 60 + LETTER_SEMITONE[base.letter] + alter + 12 * octave;
+}
+
 /** 以四分音符为单位的时值 → ABC 的长度后缀（1 -> ''，0.5 -> '/2'，1.5 -> '3/2'） */
 function abcLength(beat) {
   for (const denominator of [1, 2, 4, 8, 16]) {
@@ -192,6 +214,9 @@ export function toAbc(parsed, meta = {}) {
   // 速度由界面上的速度控件给（谱面里不再写 bpm），没给就用默认
   const tempo = meta.bpm > 0 ? meta.bpm : DEFAULT_BPM;
   const program = meta.program === undefined ? 13 : meta.program;
+  // 练习模式的 3 秒倒计时：在 ABC 最前面加一段等长休止，音频自然延后
+  const leadInBeats = Number(meta.leadInBeats) > 0 ? Math.round(Number(meta.leadInBeats)) : 0;
+  const leadIn = leadInBeats > 0 ? `z${abcLength(leadInBeats)}\n` : '';
 
   return [
     'X:1',
@@ -201,6 +226,6 @@ export function toAbc(parsed, meta = {}) {
     `Q:1/4=${tempo}`,
     `K:${key}`,
     `%%MIDI program ${program}`,
-    buildBody(parsed, key),
+    leadIn + buildBody(parsed, key),
   ].join('\n');
 }
