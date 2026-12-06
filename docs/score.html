@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>曲谱详情 · 木琴曲谱库</title>
   <meta name="description" content="木琴简谱曲谱详情：在线查看简谱并试听。">
-  <link rel="stylesheet" href="assets/css/base.css?v=20261128o">
-  <link rel="stylesheet" href="assets/css/score.css?v=20261128o">
+  <link rel="stylesheet" href="assets/css/base.css?v=20261128q">
+  <link rel="stylesheet" href="assets/css/score.css?v=20261128q">
 </head>
 <body>
 
@@ -125,7 +125,7 @@
     <div class="wrap">木琴曲谱库 · 简谱渲染自研 · 音频合成 abcjs</div>
   </footer>
 
-  <!-- 木琴练习：全屏下落式泳道 + 麦克风判定 -->
+  <!-- 木琴练习：全屏下落式泳道（麦克风/判定暂时关闭） -->
   <div id="practice-overlay" class="practice-overlay" role="dialog" aria-modal="true"
        aria-labelledby="practice-title" hidden>
     <header class="practice-bar">
@@ -134,7 +134,7 @@
         <span id="practice-song"></span>
       </div>
       <div class="practice-actions">
-        <button id="practice-mic" type="button">🎤 开启麦克风</button>
+        <button id="practice-mic" type="button" hidden>🎤 开启麦克风</button>
         <button id="practice-config-btn" type="button" class="secondary">⚙ 配置</button>
         <button id="practice-preview-btn" type="button" class="secondary">▶ 预览</button>
         <button id="practice-pause" type="button" class="secondary">⏸ 暂停</button>
@@ -144,14 +144,14 @@
     </header>
 
     <div class="practice-hud">
-      <span>Perfect <strong id="practice-perfect">0</strong></span>
-      <span>Good <strong id="practice-good">0</strong></span>
-      <span>漏掉 <strong id="practice-misses">0</strong></span>
-      <span>准确率 <strong id="practice-accuracy">—</strong></span>
-      <span>连击 <strong id="practice-combo">0</strong></span>
-      <span>音高 <strong id="practice-pitch">—</strong></span>
+      <span hidden>Perfect <strong id="practice-perfect">0</strong></span>
+      <span hidden>Good <strong id="practice-good">0</strong></span>
+      <span hidden>漏掉 <strong id="practice-misses">0</strong></span>
+      <span hidden>准确率 <strong id="practice-accuracy">—</strong></span>
+      <span hidden>连击 <strong id="practice-combo">0</strong></span>
+      <span hidden>音高 <strong id="practice-pitch">—</strong></span>
       <span id="practice-range" class="practice-range"></span>
-      <label class="practice-cal" title="正值表示判定提前，用来补偿麦克风延迟">
+      <label class="practice-cal" title="正值表示判定提前，用来补偿麦克风延迟" hidden>
         延迟补偿
         <input id="practice-calibration" type="range" min="-200" max="300" step="5" value="0">
         <output id="practice-calibration-value" for="practice-calibration">0 ms</output>
@@ -163,7 +163,7 @@
     </div>
 
     <p id="practice-status" class="practice-status" role="status">
-      戴耳机练习，避免伴奏外放被麦克风当成敲击；判定容差可在配置里调。
+      戴耳机练习；左右滑动换琴键，配置里可调速度、宽度和颜色。
     </p>
 
     <div id="practice-config" class="practice-config" hidden>
@@ -195,19 +195,13 @@
 
           <label class="practice-field">
             <span>屏幕宽度</span>
-            <input id="practice-screen-width" type="range" min="20" max="80" step="0.1" value="34.5">
-            <output id="practice-screen-width-value" for="practice-screen-width">34.5 cm</output>
+            <input id="practice-screen-width" type="range" min="20" max="80" step="0.1" value="30.3">
+            <output id="practice-screen-width-value" for="practice-screen-width">30.3 cm</output>
           </label>
 
-          <div class="practice-field">
-            <span>实测单键</span>
-            <input id="practice-measured-width" type="number" min="1" max="5" step="0.1" value="2.5">
-            <span class="practice-unit">cm</span>
-            <button id="practice-calibrate" type="button" class="secondary">按实测校准</button>
-          </div>
-          <p class="practice-hint">用尺量屏幕上当前单键的显示宽度，填进去点校准；会按比例缩放单键显示宽度，目标 2.5cm。</p>
+          <p class="practice-hint">屏幕宽度按可见区域实测填；单键按 2.5cm 计算，放不下时左右滑动。</p>
 
-          <div class="practice-thresholds">
+          <div class="practice-thresholds" hidden>
             <label>Perfect <input id="practice-perfect-threshold" type="number" min="10" max="300" step="5" value="50"> ms</label>
             <label>Good <input id="practice-good-threshold" type="number" min="20" max="400" step="5" value="100"> ms</label>
             <label>Miss <input id="practice-miss-threshold" type="number" min="30" max="600" step="5" value="150"> ms</label>
@@ -232,6 +226,6 @@
   <script src="assets/vendor/abcjs-basic-min.js?v=6.3.0"
           onerror="this.onerror=null;this.src='https://cdn.bootcdn.net/ajax/libs/abcjs/6.3.0/abcjs-basic-min.js'"></script>
   <!-- 页面入口（ES module） -->
-  <script type="module" src="assets/js/score.js?v=20261128o"></script>
+  <script type="module" src="assets/js/score.js?v=20261128q"></script>
 </body>
 </html>

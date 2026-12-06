@@ -1,14 +1,15 @@
 /**
- * practice.js — 木琴辅助练习：动态泳道 + 麦克风音高判定
+ * practice.js — 木琴辅助练习：动态泳道 + 瀑布流
  *
  * 和 abcjs 的关系：
  *   - 音频、时间轴仍由 score.js / ScorePlayer 负责；
- *   - 本模块只读 player.currentTime()，用它驱动 Canvas 下落；
- *   - 麦克风判定只看音高和时间差，不改动现有播放器。
+ *   - 本模块只读 player.currentTime()，用它驱动 Canvas 下落。
+ *
+ * 麦克风/判定逻辑暂时关闭，相关代码保留但不在帧循环里执行。
  */
 
-import { noteMidi } from './abc.js?v=20261128o';
-import { PRACTICE_PRESETS, LANE_PALETTE, DEFAULT_THRESHOLDS } from './practice-presets.js?v=20261128o';
+import { noteMidi } from './abc.js?v=20261128q';
+import { PRACTICE_PRESETS, LANE_PALETTE, DEFAULT_THRESHOLDS } from './practice-presets.js?v=20261128q';
 
 const LOOKAHEAD = 4.2;            // 默认提前显示多少秒，speed 会缩放它
 const MIN_FREQ = 180;             // 木琴低音区
@@ -21,9 +22,8 @@ const PRESET_KEY = 'xylophone.practice.scheme';
 const PRESET_CONFIG_PREFIX = 'xylophone.practice.config.';
 const CUSTOM_SCHEMES_KEY = 'xylophone.practice.customSchemes';
 const DEFAULT_LANE_WIDTH = 2.5;   // 15 键木琴单键宽 2.5cm
-const SCREEN_WIDTH_KEY = 'xylophone.practice.screenWidth';
-const WIDTH_SCALE_KEY = 'xylophone.practice.widthScale';
-const DEFAULT_SCREEN_WIDTH = 34.5;
+const SCREEN_WIDTH_KEY = 'xylophone.practice.screenWidth.v2';
+const DEFAULT_SCREEN_WIDTH = 30.3;
 
 const COLORS = {
   bgTop: '#0a0f19',
@@ -215,8 +215,6 @@ export class PracticeMode {
     this.speedValue = document.getElementById('practice-speed-value');
     this.screenWidthInput = document.getElementById('practice-screen-width');
     this.screenWidthValue = document.getElementById('practice-screen-width-value');
-    this.measuredWidthInput = document.getElementById('practice-measured-width');
-    this.calibrateBtn = document.getElementById('practice-calibrate');
     this.perfectInput = document.getElementById('practice-perfect-threshold');
     this.goodInput = document.getElementById('practice-good-threshold');
     this.missInput = document.getElementById('practice-miss-threshold');
@@ -268,7 +266,6 @@ export class PracticeMode {
     this.presetId = this.loadPresetId();
     this.config = this.loadConfig(this.presetId);
     this.screenWidthCm = this.loadScreenWidth();
-    this.widthScale = this.loadWidthScale();
 
     this.calibration = this.loadCalibration();
     this.calibrationInput.value = String(this.calibration);
@@ -691,7 +688,7 @@ export class PracticeMode {
     if (scrollable) {
       // 按屏幕实际宽度把「2.5cm」换算成像素，总宽可以超过屏幕，左右滑动
       const pxPerCm = W / clamp(this.screenWidthCm || DEFAULT_SCREEN_WIDTH, 20, 80);
-      widths = weights.map((weight) => Math.max(18, weight * pxPerCm * (this.widthScale || 1)));
+      widths = weights.map((weight) => Math.max(18, weight * pxPerCm));
     } else {
       // 自动方案仍然适配屏幕
       const total = weights.reduce((sum, value) => sum + value, 0) || 1;
@@ -798,7 +795,7 @@ export class PracticeMode {
       let delta;
       if (scrollable) {
         const pxPerCm = this.W / clamp(this.screenWidthCm || DEFAULT_SCREEN_WIDTH, 20, 80);
-        delta = (x - this.dragStartX) / (pxPerCm * (this.widthScale || 1));
+        delta = (x - this.dragStartX) / pxPerCm;
       } else {
         const total = this.dragWeights.reduce((sum, value) => sum + value, 0) || 1;
         delta = ((x - this.dragStartX) / Math.max(1, this.W)) * total;
@@ -874,45 +871,12 @@ export class PracticeMode {
     }
   }
 
-  loadWidthScale() {
-    try {
-      const raw = localStorage.getItem(WIDTH_SCALE_KEY);
-      if (raw !== null) {
-        const saved = Number(raw);
-        if (Number.isFinite(saved)) return clamp(saved, 0.5, 3);
-      }
-    } catch (err) {
-      // 忽略
-    }
-    return 1;
-  }
-
-  saveWidthScale() {
-    try {
-      localStorage.setItem(WIDTH_SCALE_KEY, String(this.widthScale));
-    } catch (err) {
-      // 忽略
-    }
-  }
-
   onScreenWidthChange(value) {
     this.screenWidthCm = clamp(Number(value) || DEFAULT_SCREEN_WIDTH, 20, 80);
     if (this.screenWidthValue) this.screenWidthValue.textContent = `${this.screenWidthCm.toFixed(1)} cm`;
     this.saveScreenWidth();
     this.clampScroll();
     this.draw(this.time);
-  }
-
-  calibrateWidth() {
-    const measured = clamp(Number(this.measuredWidthInput.value) || DEFAULT_LANE_WIDTH, 1, 5);
-    const target = DEFAULT_LANE_WIDTH;
-    const factor = target / measured;
-    this.widthScale = clamp((this.widthScale || 1) * factor, 0.5, 3);
-    this.saveWidthScale();
-    if (this.measuredWidthInput) this.measuredWidthInput.value = target.toFixed(1);
-    this.clampScroll();
-    this.draw(this.time);
-    this.setStatus(`已按实测 ${measured.toFixed(1)}cm 校准：单键显示缩放 ×${this.widthScale.toFixed(2)}，目标 ${target.toFixed(1)}cm`);
   }
 
   loadCalibration() {
@@ -947,7 +911,6 @@ export class PracticeMode {
     });
     this.speedInput.addEventListener('input', () => this.onSpeedChange(this.speedInput.value));
     this.screenWidthInput.addEventListener('input', () => this.onScreenWidthChange(this.screenWidthInput.value));
-    this.calibrateBtn.addEventListener('click', () => this.calibrateWidth());
     for (const input of [this.perfectInput, this.goodInput, this.missInput]) {
       input.addEventListener('change', () => this.onThresholdChange());
     }
@@ -1292,7 +1255,6 @@ export class PracticeMode {
         const time = ((performance.now() - this.previewStart) / 1000) % Math.max(1, this.previewDuration);
         this.time = time;
         this.draw(time);
-        this.updateHud();
         this.raf = requestAnimationFrame(frame);
         return;
       }
@@ -1300,13 +1262,7 @@ export class PracticeMode {
       const time = player ? player.currentTime() : 0;
       this.time = time;
 
-      if (player && player.state === 'playing' && !this.finished) {
-        this.sampleMic(time);
-        this.updateMisses(time);
-      }
-
       this.draw(time);
-      this.updateHud();
 
       if (!this.finished && this.data && time > this.data.endTime + 0.9) {
         this.finishRound();
@@ -1400,18 +1356,9 @@ export class PracticeMode {
 
   finishRound() {
     if (!this.data) return;
-    for (const note of this.data.notes) {
-      if (note.state === 'pending') {
-        note.state = 'miss';
-        note.stateAt = this.time;
-        this.misses += 1;
-      }
-    }
-    this.combo = 0;
     this.finished = true;
     this.pauseBtn.textContent = '✓ 已完成';
-    this.setStatus(`练习完成：Perfect ${this.perfect} / Good ${this.good} / Miss ${this.misses}；最高连击 ${this.bestCombo}`);
-    this.updateHud();
+    this.setStatus('练习完成');
   }
 
   async toggleMic() {
@@ -1564,6 +1511,7 @@ export class PracticeMode {
     const blockH = 24;
     for (const note of notes) {
       if (note.start < time - 1.2 || note.start > time + viewAhead) continue;
+      if (note.state === 'pending' && note.start < time - 0.4) continue;
       const age = time - note.stateAt;
       if ((note.state === 'perfect' || note.state === 'good' || note.state === 'hit') && age > 0.35) continue;
       if (note.state === 'miss' && age > 0.55) continue;

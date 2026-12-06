@@ -102,7 +102,7 @@ export function getScoreIdFromUrl() {
 }
 
 /** 详情页链接；带版本号，避免微信长缓存停在旧页面 */
-const SCORE_PAGE_VERSION = '20261128o';
+const SCORE_PAGE_VERSION = '20261128q';
 
 export function scoreUrl(id) {
   return `score.html?id=${encodeURIComponent(id)}&v=${SCORE_PAGE_VERSION}`;

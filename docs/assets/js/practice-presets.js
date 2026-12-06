@@ -50,18 +50,9 @@ const FIFTEEN_LANES = FIFTEEN_KEYS.map((label, index) => ({
 
 export const PRACTICE_PRESETS = [
   {
-    id: 'auto',
-    name: '自动 · 按曲谱音高',
-    description: '只看当前曲谱实际用到的音，颜色按顺序循环；适合还没建型号方案时先练。',
-    speed: 1,
-    thresholds: { ...DEFAULT_THRESHOLDS },
-    lanes: [],
-    laneStyles: {},
-  },
-  {
     id: 'xylophone-15-5',
     name: '15 键木琴 · 低 5 到高 5′',
-    description: '内置示例：15 根琴键从低音 5 到高音 5′。未用到的琴键会在画布上灰色显示；颜色/宽度可以继续改。',
+    description: '15 根琴键从低音 5 到高音 5′。未用到的琴键会在画布上灰色显示；颜色/宽度可以继续改。',
     speed: 1,
     thresholds: { ...DEFAULT_THRESHOLDS },
     lanes: FIFTEEN_LANES,
