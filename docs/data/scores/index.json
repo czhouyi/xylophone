@@ -281,17 +281,17 @@
     {
       "id": "xin-nian-hao",
       "title": "新年好",
-      "subtitle": "经典贺岁儿歌 / 英国传统民谣 (Happy New Year)",
-      "artist": "传统儿歌",
+      "subtitle": "经典新年儿歌 / 节日祝福",
+      "artist": "幼儿园合唱队",
       "composer": "英国传统民谣",
       "lyricist": "佚名",
-      "difficulty": "入门",
-      "bpm": 0,
+      "difficulty": "初级",
+      "bpm": 108,
       "tags": [
         "儿歌",
-        "节日",
         "新年",
-        "经典"
+        "节日",
+        "祝福"
       ]
     },
     {
@@ -436,6 +436,22 @@
         "经典",
         "劳动",
         "启蒙"
+      ]
+    },
+    {
+      "id": "chuan-yue-shi-kong-de-si-nian",
+      "title": "穿越时空的思念",
+      "subtitle": "经典动漫插曲 / 深情回忆",
+      "artist": "原声带",
+      "composer": "和田薰",
+      "lyricist": "纯音乐",
+      "difficulty": "中级",
+      "bpm": 72,
+      "tags": [
+        "动漫",
+        "纯音乐",
+        "思念",
+        "经典"
       ]
     }
   ]
