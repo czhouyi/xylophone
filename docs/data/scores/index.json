@@ -389,6 +389,22 @@
         "经典",
         "怀旧"
       ]
+    },
+    {
+      "id": "ling-er-xiang-ding-dang",
+      "title": "铃儿响叮当",
+      "subtitle": "经典儿歌 / 圣诞节童趣",
+      "artist": "幼儿园合唱版",
+      "composer": "James Lord Pierpont",
+      "lyricist": "佚名",
+      "difficulty": "初级",
+      "bpm": 115,
+      "tags": [
+        "儿歌",
+        "圣诞",
+        "经典",
+        "欢快"
+      ]
     }
   ]
 }
