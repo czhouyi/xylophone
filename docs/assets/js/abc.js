@@ -8,7 +8,7 @@
  * 所以中间要按调性把音级翻译成音名，并处理调号与临时升降号。
  */
 
-import { DEFAULT_BPM } from './notation.js?v=20261128s';
+import { DEFAULT_BPM } from './notation.js?v=20261128u';
 
 /** 大调音阶：音级 1..7 对应的音名（含该调号内的升降） */
 const SCALE = {

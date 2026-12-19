@@ -11,9 +11,9 @@
  *   -   -_   -=       延音：'-' 独立成音符，延续前一个音，可带自己的时值后缀
  *   1.                附点（最多两个）
  *   |  ||  |]         小节线 / 双纵线 / 终止线
- *   L:歌词            歌词行；一个中文字对一个音符，* 表示该音符不填词，
- *                     {多个字} / "多个字" 可以作为一个歌词位对应同一个音，
- *                     标点随前一个字显示、不占音符位
+ *   L:歌词            歌词行；中文一个中文字对一个音符，英文一个单词对一个音符
+ *                     （带 - 的单词按 - 分成多个音）；{多个字} / "多个字" 可以
+ *                     作为一个歌词位对应同一个音，标点随前一个字显示、不占音符位
  *   /key(D)           调性，只能写在谱面开头
  *   ｂｐｍ70           速度，只能写在谱面开头
  *   meter(3/4)        拍号，可选；不写则由小节拍数反推
@@ -176,7 +176,8 @@ const LYRIC_PUNCT = /[，。、；：！？…—～·「」『』（）〔〕�
 
 /**
  * 把一行歌词切成与音符一一对应的槽位。
- * 规则：空白分隔；`*` 表示"这个音符不唱词"；其余按字切（英文用 - 分音节）；
+ * 规则：空白分隔；`*` 表示"这个音符不唱词"；中文按字切；
+ * 英文按单词切（一个单词对应一个音），带 - 的单词按 - 拆成多个音节；
  * 标点并入前一个字，不占音符位；引号 / 方括号 / 花括号包起来的一整段算一个槽
  * （不拆字，可以多个字对应同一个音）。
  */
@@ -201,12 +202,26 @@ function splitLyric(text) {
     }
     for (const chunk of part.split(/\s+/)) {
       if (!chunk) continue;
-      if (chunk === '*') { slots.push(''); continue; }
-      if (/^[\x20-\x7F]+$/.test(chunk) && chunk.includes('-')) {
-        for (const piece of chunk.split('-')) slots.push(piece);
+      if (/^[_*]+$/.test(chunk)) {
+        // 连续的 * / _ 仍然逐字符占位，和旧的逐字写法保持一致
+        for (let i = 0; i < chunk.length; i += 1) slots.push('');
         continue;
       }
-      // '_' 和 '*' 都表示「这个音符不填词」：占位，但不显示
+      if (/^[\x20-\x7F]+$/.test(chunk)) {
+        // 英文：一个单词默认占一个音；只有带连字符时才按 - 拆成多个音节。
+        // 单独的标点仍然并入前一个歌词位；连字符末尾/连续的 - 不产生空歌词位。
+        if ([...chunk].every((ch) => LYRIC_PUNCT.test(ch))) {
+          if (slots.length) slots[slots.length - 1] += chunk;
+          continue;
+        }
+        const pieces = chunk.includes('-')
+          ? chunk.split('-').filter((piece) => piece !== '')
+          : [chunk];
+        if (!pieces.length) slots.push('');
+        else slots.push(...pieces);
+        continue;
+      }
+      // 中文等非 ASCII 文本仍按字拆分；'_' 和 '*' 表示「这个音符不填词」
       for (const ch of chunk) {
         if (LYRIC_PUNCT.test(ch)) {
           if (slots.length) slots[slots.length - 1] += ch;

@@ -8,8 +8,8 @@
  * 麦克风/判定逻辑暂时关闭，相关代码保留但不在帧循环里执行。
  */
 
-import { noteMidi } from './abc.js?v=20261128s';
-import { PRACTICE_PRESETS, LANE_PALETTE, DEFAULT_THRESHOLDS } from './practice-presets.js?v=20261128s';
+import { noteMidi } from './abc.js?v=20261128u';
+import { PRACTICE_PRESETS, LANE_PALETTE, DEFAULT_THRESHOLDS } from './practice-presets.js?v=20261128u';
 
 const LOOKAHEAD = 4.2;            // 默认提前显示多少秒，speed 会缩放它
 const MIN_FREQ = 180;             // 木琴低音区
