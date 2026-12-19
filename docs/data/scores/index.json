@@ -405,6 +405,22 @@
         "经典",
         "欢快"
       ]
+    },
+    {
+      "id": "we-wish-you-a-merry-christmas",
+      "title": "We Wish You a Merry Christmas",
+      "subtitle": "经典圣诞儿歌 / 节日合唱",
+      "artist": "幼儿园合唱队",
+      "composer": "英国传统民谣",
+      "lyricist": "英国传统民谣",
+      "difficulty": "初级",
+      "bpm": 120,
+      "tags": [
+        "儿歌",
+        "圣诞",
+        "经典",
+        "欢快"
+      ]
     }
   ]
 }
