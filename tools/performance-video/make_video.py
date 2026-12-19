@@ -143,12 +143,30 @@ def pick_peaks(env, dt, min_gap=0.12, rel=1.6, floor=0.035):
     return [(i * dt, float(sm[i])) for i in keep]
 
 
+def onset_energy(x, sr, t, window=0.12):
+    """起音后一小段的 RMS。用来过滤碰桌、呼吸、木槌擦碰之类的弱噪声。"""
+    start = max(0, int(t * sr))
+    end = min(len(x), start + int(window * sr))
+    if end <= start:
+        return 0.0
+    seg = x[start:end]
+    return float(np.sqrt(np.mean(seg * seg)))
+
+
 def detect_onsets(wav_path):
     x, sr = read_wav(wav_path)
     env, dt = spectral_flux(x, sr)
     peaks = pick_peaks(env, dt)
-    # 木琴演奏里真正敲击的强度通常 > 0.2；开头的环境声/收尾噪声会低很多
-    strong = [p for p in peaks if p[1] >= 0.18]
+    candidates = [p for p in peaks if p[1] >= 0.18]
+    # 木琴演奏里真正敲击的强度通常 > 0.2；开头的环境声/收尾噪声会低很多。
+    # 另外用起音后的 RMS 再过滤一遍：开头 0.9 秒处可能只有很轻的碰触/环境声，
+    # 频谱通量能过阈值，但能量远低于真正敲键，不能让它提前对齐第一音。
+    energies = [onset_energy(x, sr, t) for t, _ in candidates]
+    if energies:
+        floor = max(0.008, 0.12 * float(np.median(energies)))
+        strong = [p for p, energy in zip(candidates, energies) if energy >= floor]
+    else:
+        strong = []
     return strong, peaks
 
 
