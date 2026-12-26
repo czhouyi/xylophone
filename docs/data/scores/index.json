@@ -453,6 +453,22 @@
         "思念",
         "经典"
       ]
+    },
+    {
+      "id": "yesterday-once-more",
+      "title": "Yesterday Once More",
+      "subtitle": "经典英文金曲 / 怀旧回忆",
+      "artist": "Carpenters",
+      "composer": "Richard Carpenter",
+      "lyricist": "John Bettis",
+      "difficulty": "初级",
+      "bpm": 84,
+      "tags": [
+        "英文",
+        "经典",
+        "怀旧",
+        "抒情"
+      ]
     }
   ]
 }
