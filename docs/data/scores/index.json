@@ -485,6 +485,22 @@
         "经典",
         "怀旧"
       ]
+    },
+    {
+      "id": "always-with-me",
+      "title": "Always With Me",
+      "subtitle": "千与千寻片尾曲 / 温暖治愈",
+      "artist": "木村弓",
+      "composer": "木村弓",
+      "lyricist": "觉和歌子",
+      "difficulty": "初级",
+      "bpm": 76,
+      "tags": [
+        "动漫",
+        "治愈",
+        "经典",
+        "纯音乐"
+      ]
     }
   ]
 }
